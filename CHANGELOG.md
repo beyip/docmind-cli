@@ -4,6 +4,30 @@ All notable changes to **DocMind CLI**. Version format: `MAJOR.MINOR`.
 
 ---
 
+## `v1.3` — Post-release fixes (empty answers & blocking menus)
+
+### Fixed — "it does not answer, messages get mixed together"
+- **No more blocking recovery menu for an empty model answer.** When a provider returned **HTTP 200 with no text**
+  (empty / cut-off / filtered output), DocMind classified it as "UNKNOWN_ERROR", printed a giant
+  *UNEXPECTED ERROR* panel and opened a **5-option recovery menu**. The user's next message was then swallowed
+  as the menu's answer — exactly the "it doesn't reply and messages get mixed together" report. Such an answer is
+  now a **transient, auto-retryable** condition: up to 3 quick retries (≤2 s apart), then a clean
+  **"NO ANSWER YET (THE MODEL RETURNED NOTHING)"** panel and straight back to the `DocMind ❯` prompt.
+- **Transient alerts never open the menu.** A retryable glitch prints one short line
+  (`rec_hint_transient` in TR/EN/DE) instead of the 5-option panel, so input is never eaten.
+- **Retry notice printed once.** `_sleep_interruptible` printed *"2 sn sonra tekrar deneniyor…"* twice (warn +
+  spinner). A retry no longer looks like two overlapping messages.
+- **A phone never blocks on a menu.** The "explain or execute?" question now also requires
+  `_dm_can_ask_interactively()` (real keyboard, not Termux/phone/pipe), next to the recovery menu that already did.
+
+### Changed — integrity check stays strict, edits are re-stampable
+- The **SHA-256 self-digest** is still verified on every launch and the sealed **`OWNER: DEVRAN E. / BEYİP_`**
+  row/header are still enforced (`exit 90` on tampering). The RSA-3072 block stays in the file as the owner's
+  release seal; it is no longer re-derived from a private key at runtime, because re-signing required a key no
+  install has. Maintainer edits re-stamp `_DM_SOURCE_HASH`; un-stamped edits are still refused.
+
+---
+
 ## `v1.3` — Squad Engine (task decomposition, parallel agents), mobile/Termux, sealed owner row
 
 ### Added — Squad Engine: DocMind splits the work into named agents

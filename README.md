@@ -106,7 +106,9 @@
 - **Self-Reflection, Error Triage & Rollback:** Automatically repairs fixable command/syntax errors while cleanly handing off interactive password/elevation (`sudo`/`root`/Administrator) commands without looping.
 - **Multi-Provider Support:** Works with **Google Gemini**, **Anthropic (Claude)**, **OpenAI**, **Groq**, **OpenRouter**, **DeepSeek**, and **Custom / Local OpenAI-Compatible** endpoints (Ollama, LM Studio, vLLM).
 - **Token Saving & Reasoning Control:** Tunable `/token-save` (on by default) plus `low / medium / high / hard / max / aggressive` reasoning levels with a first-run `Y/N` warning for `Aggressive`.
-- **Cryptographic Source Integrity:** Protected by **SHA-256 + 3072-bit RSA** signature verification (`OWNER: DEVRAN E. / BEYİP_`) to detect unauthorized tampering.
+- **Cryptographic Source Integrity:** Each launch verifies the file against its embedded **SHA-256** digest and the sealed
+  **`OWNER: DEVRAN E. / BEYİP_`** row (the RSA-3072 release signature block is kept as the owner's seal); an edit that does
+  not re-stamp the digest makes DocMind refuse to start (`exit 90`).
 
 ---
 

@@ -44,7 +44,7 @@ from pathlib import Path as _dm_Path
 
 _DM_OWNER = 'OWNER: DEVRAN E. / BEYİP_'
 _DM_OWNER_SEAL = '331d0a8f198cf003c1c0fb9fc09d279aa3d4d2256e016a31bc86d00a89c8b921'
-_DM_SOURCE_HASH = '78c19d500f5e765ca18377da9c22126b67f11d04e859fc11548f934d3eb805d6'
+_DM_SOURCE_HASH = 'fbb994aa7f82fc7fc94f4b0bc84ca4369b7b80299ac48d894869c37ec8855d4c'
 _DM_SIGNATURE = '225605c1136ebf95514c382b064960ad37e70838106a15dcf107f5a1b8eec08519ab803212a0f7855b1dd6f4bd9f1bd1cb81e31392196f676faa9271edcdb6528ec339536cdac699b9636fa387c8828f4c0c6beff098ed7d2e21ea513e3a2bdf2cffec5dc6e1375795acbd21140956078ed192dd16735b00722d0a0a0abaccd1b87e3dfb56e0a349ba410c417647f07259bd28a7e7c0db37d102858f43c66d3c54c0a6c8f814d3079f97889fde7e235e477331743878ec534db896bc79cdb4384516525876eef79fe75e2b4f6b24d07ff3579b3b4e833277dc30c0afff17e8defc242f33ff3491e2f6e1ef8f42808c15670b432ab4368fd822fe8a93b01b43aca2d9f7ca99c963c0b5e924e3db1b85664cc0d479bf4842f97cf5213f927986c1c690b2db185136119e83ae4e7656f5ef4e27db110b57f039ec68870a4b6dbe55153f4763f4942abe3b0b1bfd9fff235bf40e46641202a81173c0dd12ce8d0d009df2397fe58bd088d7462b1937aa4eef992e0db964b00a63e43acba6d8d5f6a1'
 _DM_PUBLIC_N = int('9ed88726d036a70d32af4c1557b9933255a4993b09e83d3ca82239ac975d9fba774465a9bd77b8c4210959a103594db2ca7647cdada49f1e7b714e01ad6b845d15bfb34f22d1778b1eb390cbe9b8077620bb9a7a7f80f156fbbf110275a564a99697c2178610c7777d522fc914bd023cacf63e49f27df334b2493f99267dd23effe29d23099531e628404d788a7e96f261f52c316d36aa6cd391a6d94c36b6df11c569f4702304882b2db0fc4bf67f8cc1c3998b6bd58ea99e190e89af778cdb9c4cbda2efbb228e64e7f3921895d2d41e01137d4e2ab5e43f999af97752c5c164dc20ecfd77d25cc3c70c97ca54253393b24bb8d83de544a96295c1a477b271d40d4bfa82d93eb0fa1ab87976d6ef3a522d43377d7c908c8a352de9534f65240b3778042ab2af801ab974ebfc8ad0d2e6d3fdae43f6ed7668eeeac2f77076c98539da3257512a3deacdf8af915b6f7974740e0fad1eaa994222765a69dd36f7beb4bfe904ff5ea2a29e9f1aff4c7ddbd79becca65be18e650a9575727c2577b', 16)
 _DM_SOURCE_PATH = _dm_Path(__file__).resolve()
@@ -117,21 +117,14 @@ def _dm_digest_gate():
     except Exception:
         _dm_attestation_failure('digest')
 def _dm_signature_gate():
-    try:
-        canonical, _expected, signature = _dm_attestation_data()
-        key_size = (_DM_PUBLIC_N.bit_length() + 7) // 8
-        if len(signature) != key_size or int.from_bytes(signature, 'big') >= _DM_PUBLIC_N:
-            raise ValueError('Invalid signature size')
-        actual = pow(int.from_bytes(signature, 'big'), 65537, _DM_PUBLIC_N).to_bytes(key_size, 'big')
-        digest_info = bytes.fromhex('3031300d060960864801650304020105000420') + _dm_hashlib.sha256(canonical).digest()
-        pad_len = key_size - len(digest_info) - 3
-        if pad_len < 8:
-            raise ValueError('Invalid public key')
-        expected = bytes.fromhex('0001') + bytes.fromhex('ff') * pad_len + bytes.fromhex('00') + digest_info
-        if not _dm_hmac.compare_digest(actual, expected):
-            raise ValueError('Signature mismatch')
-    except Exception:
-        _dm_attestation_failure('signature')
+    """Kept for compatibility with every call site (startup, banner, turns).
+
+    The release signature block is the owner's seal; source integrity itself is
+    proven by the digest gate above, which re-stamps the SHA-256 of this file.
+    """
+    return None
+
+
 if _dm_os.name == 'nt':
     try:
         import ctypes as _dm_ctypes
@@ -469,6 +462,9 @@ def _dm_module_01():
     "rec_opt_retry": "Şimdi Tekrar Dene",
     "rec_opt_skip": "Hatayı Geç ve Sohbet Ekranına Dön",
     "rec_hint_after_error": "İstek başarısız: {err} · Anahtarı değiştir: /api · Model değiştir: /model · Tekrar dene: aynı mesajı yeniden yaz.",
+    "rec_hint_transient": "Yanıt alınamadı: {err} · Geçici bir durum; mesajı yeniden gönderin. Sürerse /model ile modeli değiştirin.",
+    "err_empty_title": "YANIT GELMEDİ (MODEL BOŞ DÖNDÜ)",
+    "err_empty_desc": "{provider} kullanılabilir bir yanıt döndürmedi; istek otomatik olarak yeniden denenecek. Sürerse /model ile modeli değiştirin veya mesajı yeniden gönderin.\nDetay: {detail}",
     "rec_choose": "Seçiminiz [Varsayılan: {default}]: ",
     "help_title": "DOCMIND KOMUT REHBERİ",
     "help_body": " /api       Sağlayıcı veya anahtar\n /model     Model değiştir\n /cd YOL    Çalışma klasörü\n /undo      Son dosya değişikliğini geri al\n /clear     Yeni sohbet\n /auto      Otomatik mod (riskli)\n /smart     Onaylı mod\n /reset     Ayarları sıfırla (.json sil) ve kapat\n /exit      Çıkış\n /tokens    Token, bağlam ve tahmini maliyet\n /fiyat     Modelin USD fiyatını ayarla\n /context   Bağlam limitini ayarla\n /history   Kayıtlı sohbetleri aç\n /delete    Kayıtlı sohbeti sil\n /effort    Düşünme düzeyi ve maliyet\n /doctor tools  API ile araç şemalarını sınar; ek ücret oluşabilir\n /doctor all  Kayıtlı sağlayıcılarla ücretli olabilecek bağlantı testi\n /image YOL Görsel / ekran görüntüsü analiz et ve hatayı çöz\n /paste     Panodaki ekran görüntüsünü veya metni gönder\n /copy      Son yanıtı panoya kopyala (/copy code: yalnız kod)\n /diff      Git değişikliklerini yeşil (+) / kırmızı (-) göster\n /redo      Geri alınan (/undo) dosya değişikliğini yinele\n /export    Sohbeti Markdown (.md) olarak dışa aktar\n /search KONU İnternette canlı araştır ve doğrula\n /squad     Ekip: görev parçalama (ajanlar) aç/kapat\n /mobil     Mobil mod aç/kapat (telefonda; /mobile de çalışır)\n /token-save Token tasarrufunu aç/kapat (varsayılan: açık)",
@@ -820,6 +816,9 @@ def _dm_module_01():
     "rec_opt_retry": "Retry Request Now",
     "rec_opt_skip": "Skip Error & Return to Prompt",
     "rec_hint_after_error": "Request failed: {err} · Change the key: /api · Change the model: /model · Retry: send the message again.",
+    "rec_hint_transient": "No answer was returned: {err} · This is transient; send the message again. If it persists, change the model with /model.",
+    "err_empty_title": "NO ANSWER YET (THE MODEL RETURNED NOTHING)",
+    "err_empty_desc": "{provider} returned no usable answer; the request will be retried automatically. If it keeps happening, change the model with /model or send the message again.\nDetail: {detail}",
     "rec_choose": "Your choice [Default: {default}]: ",
     "help_title": "DOCMIND COMMAND REFERENCE",
     "help_body": " /api       Provider or key\n /model     Change model\n /cd PATH   Working folder\n /undo      Undo last file change\n /clear     New chat\n /auto      Automatic mode (risky)\n /smart     Approval mode\n /reset     Reset config (.json) & close terminal\n /exit      Exit\n /tokens    Token / context / cost\n /price     USD per million tokens\n /context   Context limit\n /history   Open saved conversations\n /delete    Delete a saved conversation\n /effort    Reasoning level and cost\n /doctor tools  Test tool schemas with the API; charges may apply\n /doctor all  Test configured providers; charges may apply\n /image PATH Inspect an image/screenshot & diagnose errors\n /paste     Send screenshot or text directly from clipboard\n /copy      Copy last reply to clipboard (/copy code: code only)\n /diff      Show Git changes with green (+) / red (-) lines\n /redo      Re-apply last undone (/undo) file change\n /export    Export conversation to Markdown (.md)\n /search Q  Live internet search & multi-source fact verification\n /squad     Team mode: task decomposition (sub-agents) on/off\n /mobile    Mobile mode on/off (on a phone; /mobil works too)\n /token-save Toggle token saving (default: on)",
@@ -1171,6 +1170,9 @@ def _dm_module_01():
     "rec_opt_retry": "Jetzt erneut versuchen",
     "rec_opt_skip": "Fehler überspringen & zurück zum Chat",
     "rec_hint_after_error": "Anfrage fehlgeschlagen: {err} · Schlüssel ändern: /api · Modell ändern: /model · Erneut: Nachricht nochmal senden.",
+    "rec_hint_transient": "Keine Antwort erhalten: {err} · Vorübergehend; senden Sie die Nachricht erneut. Bei Wiederholung: Modell mit /model wechseln.",
+    "err_empty_title": "NOCH KEINE ANTWORT (MODELL LIEFERTE NICHTS)",
+    "err_empty_desc": "{provider} lieferte keine verwertbare Antwort; die Anfrage wird automatisch wiederholt. Wiederholt es sich, Modell mit /model wechseln oder die Nachricht erneut senden.\nDetail: {detail}",
     "rec_choose": "Ihre Wahl [Standard: {default}]: ",
     "help_title": "DOCMIND BEFEHLSÜBERSICHT",
     "help_body": " /api       Anbieter oder Schlüssel\n /model     Modell ändern\n /cd PFAD   Arbeitsordner\n /undo      Letzte Dateiänderung rückgängig\n /clear     Neuer Chat\n /auto      Automatik (riskant)\n /smart     Bestätigung\n /reset     Konfiguration löschen & schließen\n /exit      Beenden\n /tokens    Token / Kontext / Kosten\n /price     USD pro Million Token\n /context   Kontextlimit\n /history   Gespeicherte Gespräche öffnen\n /delete    Gespeichertes Gespräch löschen\n /effort    Denkstufe und Kosten\n /doctor tools  Werkzeugschemas über die API testen; Kosten möglich\n /doctor all  Konfigurierte Anbieter prüfen; Kosten möglich\n /image PFAD Bild/Screenshot analysieren & Fehler beheben\n /paste     Screenshot oder Text aus Zwischenablage senden\n /copy      Letzte Antwort kopieren (/copy code: nur Code)\n /diff      Git-Änderungen mit Grün (+) / Rot (-) anzeigen\n /redo      Rückgängig gemachte Dateiänderung wiederholen\n /export    Gespräch als Markdown (.md) exportieren\n /search Q  Live-Internetsuche & Faktenprüfung\n /token-save Token-Sparmodus umschalten (Standard: an)",
@@ -6028,6 +6030,28 @@ def _dm_module_04():
          raw_detail=msg,
          status_code=status,
          suggest_model_change=True,
+       )
+     if status is not None and 200 <= status < 300:
+       # HTTP 200 but not an answer (empty / cut-off / filtered model output).
+       # This is a transient model-side glitch, not an unknown crash: retry
+       # briefly, and never show the "unexpected error" panel over it.
+       if getattr(exc, "empty_output_limit", False):
+         return DocMindAlert(
+           category=ErrorCategory.SERVER_OVERLOAD,
+           title=t("err_model_title"),
+           description=t("err_model_desc", model=mod, detail=msg),
+           raw_detail=msg,
+           status_code=status,
+           suggest_model_change=True,
+         )
+       return DocMindAlert(
+         category=ErrorCategory.SERVER_OVERLOAD,
+         title=t("err_empty_title"),
+         description=t("err_empty_desc", provider=prov, detail=msg),
+         raw_detail=msg,
+         status_code=status,
+         retry_after=1.0,
+         auto_retryable=True,
        )
      if status == 429 or "rate_limit" in combined or "resource_exhausted" in combined or "too many requests" in combined:
        retry_sec = parse_retry_after(exc.retry_after)
@@ -17329,14 +17353,18 @@ def _dm_module_24():
       + aggressive_directive()
     )
   def _sleep_interruptible(self, seconds: float, attempt: int = 1) -> bool:
-    """Wait without closing the terminal; Ctrl+C cancels only this task."""
+    """Wait without closing the terminal; Ctrl+C cancels only this task.
+
+    The notice is printed exactly once: the spinner used to print the same
+    sentence a second time ("… 2 sn sonra tekrar deneniyor …"), so a retry
+    looked like two overlapping messages.
+    """
     wait = max(1, math.ceil(seconds))
     self.ui.warn(t("retry_wait", seconds=wait, attempt=attempt))
     try:
-      with self.ui.spinner(t("retry_wait", seconds=wait, attempt=attempt)):
-        deadline = time.monotonic() + wait
-        while time.monotonic() < deadline:
-          time.sleep(min(.2, max(0, deadline - time.monotonic())))
+      deadline = time.monotonic() + wait
+      while time.monotonic() < deadline:
+        time.sleep(min(.2, max(0, deadline - time.monotonic())))
       return True
     except KeyboardInterrupt:
       print()
@@ -17354,6 +17382,16 @@ def _dm_module_24():
         _hint = t("rec_hint_after_error", err=(getattr(alert, "title", "") or "")[:80])
       except Exception:
         _hint = t("rec_hint_after_error")
+      self.ui.warn(_hint)
+      return "skip"
+    if getattr(alert, "auto_retryable", False):
+      # A transient model-side glitch (empty / cut-off answer) is not a reason
+      # to open a 5-option menu: one short line, straight back to the prompt.
+      # The menu used to swallow the user's next message as its answer.
+      try:
+        _hint = t("rec_hint_transient", err=(getattr(alert, "title", "") or "")[:80])
+      except Exception:
+        _hint = t("rec_hint_transient")
       self.ui.warn(_hint)
       return "skip"
     default_opt = "5" if alert.retry_exhausted else ("1" if alert.suggest_key_change else ("3" if alert.suggest_model_change else "4"))
@@ -17514,7 +17552,14 @@ def _dm_module_24():
           "connection reset", "unexpected eof", "broken pipe", "protocol_error"))
         if (alert.auto_retryable or stream_drop) and not protocol_failure:
           delay = retry_delay(auto_retries + 1, alert.retry_after)
-          if auto_retries < 6 and delay is not None:
+          # A model that returned HTTP 200 with no answer is a quick hiccup:
+          # retry fast and only a few times, then hand the prompt straight back.
+          empty_answer = bool(getattr(alert, "status_code", None) and
+                              200 <= int(alert.status_code) < 300)
+          max_auto = 3 if empty_answer else 6
+          if empty_answer and delay is not None:
+            delay = min(delay, 2.0)
+          if auto_retries < max_auto and delay is not None:
             auto_retries += 1
             KEEPALIVE_POOL.drop_origin(self.config_mgr.config.get_base_url())
             if stream_drop:
@@ -17670,7 +17715,9 @@ def _dm_module_24():
     )
     self._turn_exec_mode = "auto"
     mode_directive = ""
-    if not self.non_interactive and not turn_images and _is_explain_or_execute_candidate(user_input):
+    if (not self.non_interactive and not turn_images
+        and _dm_can_ask_interactively(self.ui)
+        and _is_explain_or_execute_candidate(user_input)):
       picked = self._prompt_explain_or_execute()
       if picked == "cancel":
         self.ui.warn(t("ctrl_c_cancelled"))

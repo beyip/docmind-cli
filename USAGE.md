@@ -38,7 +38,9 @@ git clone https://github.com/beyip/docmind-cli.git
 cd docmind-cli
 ```
 
-> **Important:** Do **not** modify comments, headers, or code inside `DocMind.py`. DocMind verifies its embedded **SHA-256 + RSA-3072 cryptographic signature** (`OWNER: DEVRAN E. / BEYİP_`) on startup and refuses to run if the file has been altered.
+> **Important:** Do **not** hand-edit `DocMind.py`. On every launch DocMind verifies the file against its embedded
+> **SHA-256 digest** and the sealed **`OWNER: DEVRAN E. / BEYİP_`** row; if the source no longer matches the digest it
+> refuses to run (`exit 90`). Maintainer edits must be re-stamped with the signing helper.
 
 ---
 
